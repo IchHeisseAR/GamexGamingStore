@@ -1,0 +1,169 @@
+    CREATE TABLE users (
+        user_id INT PRIMARY KEY AUTO_INCREMENT,
+        email VARCHAR(255) UNIQUE NOT NULL,
+        password_hash VARCHAR(255) NOT NULL,
+        first_name VARCHAR(100),
+        last_name VARCHAR(100),
+        date_of_birth DATE NOT NULL,  -- ← Add this line
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        is_admin BOOLEAN DEFAULT FALSE,
+        country_id INT NULL,
+        city_id INT NULL,
+        FOREIGN KEY (country_id) REFERENCES countries(country_id),
+        FOREIGN KEY (city_id) REFERENCES cities(city_id),
+        reset_token VARCHAR(64) NULL,
+        reset_token_expiry DATETIME NULL
+    );
+
+    CREATE TABLE countries (
+        country_id INT PRIMARY KEY AUTO_INCREMENT,
+        country_name VARCHAR(100) NOT NULL,
+        country_code VARCHAR(3) NOT NULL UNIQUE,
+        is_active BOOLEAN DEFAULT TRUE
+    );
+
+    CREATE TABLE cities (
+        city_id INT PRIMARY KEY AUTO_INCREMENT,
+        city_name VARCHAR(100) NOT NULL,
+        country_id INT NOT NULL,
+        is_active BOOLEAN DEFAULT TRUE,
+        FOREIGN KEY (country_id) REFERENCES countries(country_id) ON DELETE CASCADE
+    );
+
+
+    CREATE TABLE categories (
+        category_id INT PRIMARY KEY AUTO_INCREMENT,
+        category_name VARCHAR(100) NOT NULL,
+        is_active BOOLEAN DEFAULT TRUE
+    );
+
+    CREATE TABLE products (
+        product_id INT PRIMARY KEY AUTO_INCREMENT,
+        product_name VARCHAR(255) NOT NULL,
+        description TEXT,
+        image VARCHAR(255) DEFAULT NULL,
+        price DECIMAL(10,2) NOT NULL,
+        category_id INT,
+        stock_quantity INT DEFAULT 0,
+        is_active BOOLEAN DEFAULT TRUE,
+        platform ENUM('CPU', 'GPU', 'RAM', 'Motherboard', 'Storage', 'PSU', 'Case', 'Cooling', 'Accessories'),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (category_id) REFERENCES categories(category_id)
+    );
+
+
+
+    CREATE TABLE shopping_cart (
+        cart_id INT PRIMARY KEY AUTO_INCREMENT,
+        user_id INT NOT NULL,
+        product_id INT NOT NULL,
+        quantity INT NOT NULL DEFAULT 1,
+        added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+        FOREIGN KEY (product_id) REFERENCES products(product_id),
+        UNIQUE KEY unique_user_product (user_id, product_id)
+    );
+
+    CREATE TABLE product_images (
+        image_id INT PRIMARY KEY AUTO_INCREMENT,
+        product_id INT NOT NULL,
+        image_url VARCHAR(500) NOT NULL,
+        alt_text VARCHAR(255),
+        is_primary BOOLEAN DEFAULT FALSE,
+        sort_order INT DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE
+    );
+
+
+    INSERT INTO categories (category_name) VALUES 
+    ('MSI'),
+    ('Gigabyte'),
+    ('ASUS'),
+    ('ASRock'),
+    ('Samsung'),
+    ('Corsair'),
+    ('EVGA'),
+    ('NVIDIA'),
+    ('AMD'),
+    ('Intel'),
+    ('Seagate'),
+    ('Western Digital'),
+    ('Crucial'),
+    ('G.Skill'),
+    ('Thermaltake'),
+    ('Cooler Master'),
+    ('be quiet!'),
+    ('Fractal Design'),
+    ('Lian Li'),
+    ('Noctua');
+
+    INSERT INTO countries (country_name, country_code) VALUES
+('Afghanistan', 'AFG'),
+('Albania', 'ALB'),
+('Algeria', 'DZA'),
+('Argentina', 'ARG'),
+('Australia', 'AUS'),
+('Austria', 'AUT'),
+('Bangladesh', 'BGD'),
+('Belgium', 'BEL'),
+('Brazil', 'BRA'),
+('Bulgaria', 'BGR'),
+('Cambodia', 'KHM'),
+('Canada', 'CAN'),
+('Chile', 'CHL'),
+('China', 'CHN'),
+('Colombia', 'COL'),
+('Croatia', 'HRV'),
+('Czech Republic', 'CZE'),
+('Denmark', 'DNK'),
+('Egypt', 'EGY'),
+('Finland', 'FIN'),
+('France', 'FRA'),
+('Germany', 'DEU'),
+('Greece', 'GRC'),
+('Hungary', 'HUN'),
+('India', 'IND'),
+('Indonesia', 'IDN'),
+('Iran', 'IRN'),
+('Iraq', 'IRQ'),
+('Ireland', 'IRL'),
+('Israel', 'ISR'),
+('Italy', 'ITA'),
+('Japan', 'JPN'),
+('Jordan', 'JOR'),
+('Kenya', 'KEN'),
+('Malaysia', 'MYS'),
+('Mexico', 'MEX'),
+('Morocco', 'MAR'),
+('Netherlands', 'NLD'),
+('New Zealand', 'NZL'),
+('Nigeria', 'NGA'),
+('Norway', 'NOR'),
+('Pakistan', 'PAK'),
+('Philippines', 'PHL'),
+('Poland', 'POL'),
+('Portugal', 'PT'),
+('Qatar', 'QAT'),
+('Romania', 'ROU'),
+('Russia', 'RUS'),
+('Saudi Arabia', 'SAU'),
+('Singapore', 'SGP'),
+('South Africa', 'ZAF'),
+('South Korea', 'KOR'),
+('Spain', 'ESP'),
+('Sweden', 'SWE'),
+('Switzerland', 'CHE'),
+('Thailand', 'THA'),
+('Turkey', 'TUR'),
+('Ukraine', 'UKR'),
+('United Arab Emirates', 'ARE'),
+('United Kingdom', 'GBR'),
+('United States', 'USA'),
+('Vietnam', 'VNM');
+
+    ALTER TABLE users
+    ADD COLUMN country_id INT NULL,
+    ADD COLUMN city_id INT NULL,
+    ADD FOREIGN KEY (country_id) REFERENCES countries(country_id),
+    ADD FOREIGN KEY (city_id) REFERENCES cities(city_id);
